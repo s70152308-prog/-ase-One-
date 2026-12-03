@@ -8,8 +8,35 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 </head>
 <body>
+  
+<section id="auth-screen" class="hidden">
+  <div class="panel">
+    <h2>CASEONE.STORE</h2>
+    <p>Войдите в свой аккаунт</p>
+
+    <label>Email
+      <input type="email" id="auth-email" placeholder="Введите email">
+    </label>
+
+    <label>Пароль
+      <input type="password" id="auth-password" placeholder="Введите пароль">
+    </label>
+
+    <button class="primary" type="button" onclick="login()">Войти</button>
+    <button class="ghost" type="button" onclick="register()">Создать аккаунт</button>
+
+    <p id="auth-message"></p>
+  </div>
+</section>
+
 <header class="top">
   <div class="logo">CASEONE.STORE</div>
+  
+<div id="account">
+  <span id="user-email"></span>
+  <button id="logout-btn" class="ghost" onclick="logout()">Выйти</button>
+</div>
+
   <nav id="nav">
     <button data-v="dash" onclick="go('dash')">🏠 Панель</button>
     <button data-v="sups" onclick="go('sups')">🏪 Поставщики</button>
