@@ -40,7 +40,7 @@ function toCloudItem(it) {
     other: Number(it.other) || 0,
     sell: Number(it.sell) || 0,
     sold: Number(it.sold) || 0,
-    created: it.created || Date.now(),
+    created: new Date(it.created || Date.now()).toISOString(),
     date: it.date || today(),
     photos: it.photos || []
   };
