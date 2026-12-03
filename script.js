@@ -1,3 +1,4 @@
+
 'use strict';
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -11,6 +12,69 @@ const num = id => +$('#' + id).value || 0;
 let DB, S = [], I = [], view = 'dash', curSup = null, sTab = 'items', period = 7, calSel = null, F = null, VW = {a: [], i: 0};
 let calM = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
 const charts = {};
+
+/* ---------- Авторизация Supabase ---------- */
+
+function showAuth() {
+  $('#auth-screen').classList.remove('hidden');
+  $('header.top').classList.add('hidden');
+  $('main').classList.add('hidden');
+}
+
+function showApp(user) {
+  $('#auth-screen').classList.add('hidden');
+  $('header.top').classList.remove('hidden');
+  $('main').classList.remove('hidden');
+  $('#account').classList.remove('hidden');
+  $('#user-email').textContent = user.email || '';
+}
+
+async function login() {
+  const email = $('#auth-email').value.trim();
+  const password = $('#auth-password').value;
+  const message = $('#auth-message');
+
+  if (!email || !password) {
+    message.textContent = 'Введите email и пароль';
+    return;
+  }
+
+  try {
+    const { error } = await window.sb.auth.signInWithPassword({
+      email,
+      password
+    });
+
+    if (error) {
+      message.textContent = error.message;
+      return;
+    }
+
+    location.reload();
+  } catch (e) {
+    message.textContent = 'Ошибка подключения: ' + e.message;
+  }
+}
+
+async function register() {
+  $('#auth-message').textContent =
+    'Аккаунты уже созданы. Используйте кнопку «Войти».';
+}
+
+async function logout() {
+  try {
+    const { error } = await window.sb.auth.signOut();
+
+    if (error) {
+      toast('Ошибка выхода: ' + error.message, 'err');
+      return;
+    }
+
+    location.reload();
+  } catch (e) {
+    toast('Ошибка выхода: ' + e.message, 'err');
+  }
+}
 
 /* ---------- IndexedDB ---------- */
 function openDB() {
@@ -292,17 +356,59 @@ async function importData(inp) {
 }
 
 /* ---------- Запуск ---------- */
-document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (!$('#layer').classList.contains('hidden')) closeLayer(); else closeModal(); } });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    if (!$('#layer').classList.contains('hidden')) closeLayer();
+    else closeModal();
+  }
+});
+
 (async function init() {
   try {
+    if (!window.sb) {
+      throw new Error('Supabase не подключён. Проверьте supabase-config.js');
+    }
+
+    const { data, error } = await window.sb.auth.getSession();
+
+    if (error) throw error;
+
+    if (!data.session) {
+      showAuth();
+      return;
+    }
+
     DB = await openDB();
-    if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
+
+    if (navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist();
+    }
+
     I = (await tx('items', 'readonly', s => s.getAll())) || [];
+
     const m = await tx('meta', 'readonly', s => s.get('suppliers'));
-    S = m ? m.value : [1, 2, 3, 4, 5].map(i => ({id: i, name: 'Поставщик №' + i}));
+
+    S = m
+      ? m.value
+      : [1, 2, 3, 4, 5].map(i => ({
+          id: i,
+          name: 'Поставщик №' + i
+        }));
+
     if (!m) await saveSup();
+
+    showApp(data.session.user);
     render();
+
   } catch (e) {
-    document.querySelector('main').innerHTML = `<div class="panel"><h2>Ошибка запуска</h2><p>${esc(e.message || e)}</p><p>Откройте сайт через Live Server (не двойным кликом по файлу) и не в режиме инкогнито.</p></div>`;
+    document.querySelector('main').innerHTML =
+      `<div class="panel">
+        <h2>Ошибка запуска</h2>
+        <p>${esc(e.message || e)}</p>
+        <p>Проверьте подключение к интернету и настройки Supabase.</p>
+      </div>`;
+
+    document.querySelector('header.top').classList.remove('hidden');
+    $('#auth-screen').classList.add('hidden');
   }
 })();
