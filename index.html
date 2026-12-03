@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CASEONE.STORE</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="logo">CASEONE.STORE</div>
+  <nav id="nav">
+    <button data-v="dash" onclick="go('dash')">🏠 Панель</button>
+    <button data-v="sups" onclick="go('sups')">🏪 Поставщики</button>
+    <button data-v="all" onclick="go('all')">📦 Все товары</button>
+    <button data-v="hist" onclick="go('hist')">🕘 История</button>
+    <button data-v="cal" onclick="go('cal')">📅 Календарь</button>
+    <button data-v="stats" onclick="go('stats')">📊 Статистика</button>
+    <button data-v="backup" onclick="go('backup')">💾 Резерв</button>
+  </nav>
+</header>
+
+<main>
+  <section id="v-dash" class="view"></section>
+  <section id="v-sups" class="view hidden"></section>
+  <section id="v-sup" class="view hidden"></section>
+  <section id="v-all" class="view hidden">
+    <h2>Все товары</h2>
+    <div class="filters panel">
+      <input id="q" placeholder="🔍 Название, модель, поставщик" oninput="rAll()">
+      <select id="fs" onchange="rAll()"></select>
+      <label>С <input type="date" id="fd1" onchange="rAll()"></label>
+      <label>По <input type="date" id="fd2" onchange="rAll()"></label>
+      <button class="ghost" onclick="resetF()">Сбросить</button>
+      <button class="primary" onclick="itemForm(null,null)">＋ Добавить товар</button>
+    </div>
+    <div id="allList"></div>
+  </section>
+  <section id="v-hist" class="view hidden"></section>
+  <section id="v-cal" class="view hidden"></section>
+  <section id="v-stats" class="view hidden"></section>
+  <section id="v-backup" class="view hidden">
+    <h2>Резервная копия</h2>
+    <div class="panel">
+      <p>Данные хранятся в браузере (IndexedDB) по адресу, с которого вы открыли сайт. Делайте копию регулярно, особенно перед очисткой браузера или переустановкой Windows.</p>
+      <div class="row">
+        <button class="primary" onclick="exportData()">⬇️ Экспорт (данные + фото)</button>
+        <label class="btn ghost">⬆️ Импорт копии<input type="file" accept=".json,application/json" hidden onchange="importData(this)"></label>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="modal" class="overlay hidden"></div>
+<div id="layer" class="overlay top2 hidden"></div>
+<div id="toasts"></div>
+<script src="script.js"></script>
+</body>
+</html>
